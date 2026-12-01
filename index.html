@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="GoDik" />
   <meta name="theme-color" content="#000000" />
   <meta name="referrer" content="no-referrer" />
-  <!-- GoDik v1.6.4 -->
+  <!-- GoDik v1.7.0 -->
   <title>GoDik - Taxi Card</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
@@ -177,6 +177,210 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
     }
 
+    /* Hamburger Menu & Instructions Overlay (Score Keeper style) */
+    .menu-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-elevated);
+      color: var(--text);
+      border: none;
+      border-radius: 999px;
+      width: 34px;
+      height: 32px;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+    .menu-icon-btn:active {
+      transform: scale(0.95);
+      opacity: 0.8;
+    }
+    .menu-wrap {
+      position: relative;
+    }
+    .menu-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      min-width: 220px;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+      z-index: 60;
+    }
+    body.light-mode .menu-dropdown {
+      border-color: rgba(0, 0, 0, 0.12);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+    }
+    .menu-dropdown.open {
+      display: block;
+    }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background-color 0.15s ease;
+    }
+    button.menu-item {
+      background: transparent;
+      border: none;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+    }
+    button.menu-item:hover {
+      background: var(--bg-elevated);
+    }
+    .unit-pill-opt {
+      min-width: 28px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .unit-pill-opt.active {
+      background: #48484a;
+      color: #ffffff;
+    }
+    body.light-mode .unit-pill-opt.active {
+      background: #ffffff;
+      color: #1d1d1f;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal.instructions-modal {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 540px;
+      width: 100%;
+      max-height: 85dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+    .instructions-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+    .instructions-modal-header h3 {
+      margin: 0;
+      color: var(--text);
+      font-size: 1.04rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .instructions-modal-body {
+      padding: 14px 14px 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .instr-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .instr-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .instr-badge {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--taxi-red);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .instr-card h4 {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .instr-card ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .instr-card li {
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding-left: 12px;
+      position: relative;
+      line-height: 1.38;
+    }
+    .instr-card li strong {
+      color: var(--text);
+    }
+    .instr-card li::before {
+      content: "•";
+      position: absolute;
+      left: 2px;
+      color: var(--taxi-red);
+      font-weight: 700;
+    }
+    .pill-inline {
+      display: inline-block;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
     /* Apple Pill Search Input */
     .search-box {
       position: relative;
@@ -330,8 +534,8 @@
       border-radius: 999px;
     }
 
-    .place-zh {
-      font-size: 18px;
+    .place-en {
+      font-size: 17px;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text);
@@ -341,7 +545,7 @@
       text-overflow: ellipsis;
     }
 
-    .place-en {
+    .place-zh {
       font-size: 13.5px;
       font-weight: 500;
       color: var(--text);
@@ -834,19 +1038,44 @@
           <button class="icon-btn" id="phrases-jump-btn" title="Jump to Instant Cantonese Taxi Phrases">
             Phrases
           </button>
-          <button type="button" class="theme-pill js-theme-toggle" id="theme-toggle-btn" aria-label="Toggle Light / Dark Mode" title="Toggle Light / Dark Mode">
-            <span class="theme-pill-opt sun-opt" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                <circle cx="12" cy="12" r="4"/>
-                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          <div class="menu-wrap">
+            <button type="button" class="menu-icon-btn" id="menuToggleBtn" aria-label="Open Menu" aria-expanded="false" title="Menu">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <line x1="4" y1="7" x2="20" y2="7"/>
+                <line x1="4" y1="12" x2="20" y2="12"/>
+                <line x1="4" y1="17" x2="20" y2="17"/>
               </svg>
-            </span>
-            <span class="theme-pill-opt moon-opt" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-              </svg>
-            </span>
-          </button>
+            </button>
+            <div class="menu-dropdown" id="headerMenu" role="menu">
+              <div class="menu-item">
+                <span>Theme</span>
+                <button type="button" class="theme-pill js-theme-toggle" id="theme-toggle-btn" aria-label="Toggle Light / Dark Mode" title="Toggle Light / Dark Mode">
+                  <span class="theme-pill-opt sun-opt" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                      <circle cx="12" cy="12" r="4"/>
+                      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                    </svg>
+                  </span>
+                  <span class="theme-pill-opt moon-opt" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                  </span>
+                </button>
+              </div>
+              <div class="menu-item">
+                <span>Distance</span>
+                <button type="button" class="theme-pill" id="unit-toggle-btn" aria-label="Toggle Distance Unit (km / mi)" title="Toggle km / mi">
+                  <span class="unit-pill-opt active" data-unit="km">km</span>
+                  <span class="unit-pill-opt" data-unit="mi">mi</span>
+                </button>
+              </div>
+              <button type="button" class="menu-item" id="openInstructionsBtn" role="menuitem">
+                <span>Instructions</span>
+                <span style="color: var(--muted); font-size: 0.85rem;">→</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -984,6 +1213,67 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- Instructions Flyover Overlay -->
+  <div class="modal-overlay" id="instructionsModal">
+    <div class="modal instructions-modal">
+      <div class="instructions-modal-header">
+        <h3>Instructions</h3>
+        <button type="button" class="menu-icon-btn" id="closeInstructionsBtn" aria-label="Close Instructions" title="Close" style="width: 32px; height: 32px; font-size: 0.95rem; font-weight: 700;">✕</button>
+      </div>
+      <div class="instructions-modal-body">
+        <div class="instr-card">
+          <div class="instr-step">
+            <span class="instr-badge">1</span>
+            <h4>Search or Pick a Destination</h4>
+          </div>
+          <ul>
+            <li>Type any building, street, hotel, or estate in <strong>English or 中文</strong>.</li>
+            <li>Or pick from <span class="pill-inline">Recent</span>, <span class="pill-inline">★ Saved</span>, <span class="pill-inline">Popular</span>, and region tabs.</li>
+          </ul>
+        </div>
+        <div class="instr-card">
+          <div class="instr-step">
+            <span class="instr-badge">2</span>
+            <h4>Show the Card or Speak Cantonese</h4>
+          </div>
+          <ul>
+            <li>Tap <strong>anywhere on the driver card</strong> to expand it fullscreen.</li>
+            <li>Tap <span class="pill-inline">🔊 Speak Cantonese</span> to play natural Cantonese audio.</li>
+          </ul>
+        </div>
+        <div class="instr-card">
+          <div class="instr-step">
+            <span class="instr-badge">3</span>
+            <h4>Add ons &amp; Directions</h4>
+          </div>
+          <ul>
+            <li>Tap <span class="pill-inline">Add ons</span> to add tunnel or payment options (<span class="pill-inline">八達通 Octopus?</span>, <span class="pill-inline">PayMe / Alipay?</span>, <span class="pill-inline">要單 Receipt</span>).</li>
+            <li>Open the <strong>Google Maps</strong> pin or tap <span class="pill-inline">Directions from my location</span> for live GPS routing.</li>
+          </ul>
+        </div>
+        <div class="instr-card">
+          <div class="instr-step">
+            <span class="instr-badge">4</span>
+            <h4>Quick Cantonese Phrases</h4>
+          </div>
+          <ul>
+            <li>Tap <span class="pill-inline">Phrases</span> in the top bar for instant turn, drop-off, and receipt phrases with Cantonese and audio.</li>
+          </ul>
+        </div>
+        <div class="instr-card">
+          <div class="instr-step">
+            <span class="instr-badge">5</span>
+            <h4>Install on iPhone (Home Screen)</h4>
+          </div>
+          <ul>
+            <li>Open GoDik in <strong>Safari</strong> on your iPhone.</li>
+            <li>Tap the <strong>Share</strong> button and choose <strong>Add to Home Screen</strong> for offline access to saved and popular places.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- FULLSCREEN DRIVER DISPLAY MODAL -->
@@ -1388,11 +1678,11 @@
             <div class="place-item" data-id="${escapeAttr(p.id)}">
               <div class="place-main">
                 <div class="place-top-meta">
-                  <span class="district-badge">${escapeHtml(p.districtZh)} • ${escapeHtml(p.districtEn)}</span>
+                  <span class="district-badge">${[p.districtEn, p.districtZh].filter(Boolean).map(escapeHtml).join(' • ')}</span>
                 </div>
+                ${p.nameEn ? `<div class="place-en">${escapeHtml(p.nameEn)}</div>` : ''}
                 <div class="place-zh">${escapeHtml(p.driverZh || p.nameZh)}</div>
-                <div class="place-en">${escapeHtml(p.nameEn)}</div>
-                ${p.streetZh || p.streetEn ? `<div class="place-street">${escapeHtml(p.streetZh)} ${p.streetEn ? '• ' + escapeHtml(p.streetEn) : ''}</div>` : ''}
+                ${p.streetEn || p.streetZh ? `<div class="place-street">${[p.streetEn, p.streetZh].filter(Boolean).map(escapeHtml).join(' • ')}</div>` : ''}
               </div>
               <button class="fav-star-btn ${isSaved ? 'saved' : ''}" data-fav-id="${escapeAttr(p.id)}" title="Save favorite">
                 ${isSaved ? '★' : '☆'}
@@ -1544,6 +1834,8 @@
       document.getElementById('category-bar').style.display = 'none';
       document.getElementById('detail-view').classList.add('active');
 
+      lastRouteKm = null;
+      lastRouteMin = null;
       document.getElementById('route-metrics').textContent = '';
       const dirBtn = document.getElementById('directions-btn');
       dirBtn.textContent = 'Directions from my location';
@@ -1896,13 +2188,44 @@
       });
     }
 
+    let distanceUnit = localStorage.getItem('godik_distance_unit') === 'mi' ? 'mi' : 'km';
+    let lastRouteKm = null;
+    let lastRouteMin = null;
+
+    function formatRouteMetrics(km, min) {
+      if (distanceUnit === 'mi') {
+        const miles = km * 0.621371;
+        return `${miles.toFixed(1)} mi • ~${min} min`;
+      }
+      return `${km.toFixed(1)} km • ~${min} min`;
+    }
+
+    function applyDistanceUnit(unit) {
+      distanceUnit = unit === 'mi' ? 'mi' : 'km';
+      localStorage.setItem('godik_distance_unit', distanceUnit);
+      document.querySelectorAll('#unit-toggle-btn .unit-pill-opt').forEach((opt) => {
+        opt.classList.toggle('active', opt.dataset.unit === distanceUnit);
+      });
+      const metricsEl = document.getElementById('route-metrics');
+      if (lastRouteKm !== null && metricsEl && metricsEl.textContent) {
+        metricsEl.textContent = formatRouteMetrics(lastRouteKm, lastRouteMin);
+      }
+    }
+
+    applyDistanceUnit(distanceUnit);
+    document.getElementById('unit-toggle-btn').addEventListener('click', () => {
+      applyDistanceUnit(distanceUnit === 'km' ? 'mi' : 'km');
+    });
+
     async function routeFromUserGps() {
       if (!selectedPlace) return;
       const btn = document.getElementById('directions-btn');
       const metricsEl = document.getElementById('route-metrics');
 
       btn.disabled = true;
-      btn.textContent = '📡 Locating GPS…';
+      btn.textContent = 'Locating GPS…';
+      lastRouteKm = null;
+      lastRouteMin = null;
       metricsEl.textContent = '';
 
       let origin;
@@ -1915,7 +2238,7 @@
         return;
       }
 
-      btn.textContent = '🛣️ Routing…';
+      btn.textContent = 'Routing…';
 
       let routeKm = 0;
       let routeMin = 0;
@@ -1940,9 +2263,11 @@
         drawRouteOnMap(origin, selectedPlace, null);
       }
 
-      metricsEl.textContent = `${routeKm.toFixed(1)} km • ~${routeMin} min`;
+      lastRouteKm = routeKm;
+      lastRouteMin = routeMin;
+      metricsEl.textContent = formatRouteMetrics(routeKm, routeMin);
       btn.disabled = false;
-      btn.textContent = '🔄 Refresh Directions';
+      btn.textContent = 'Refresh Directions';
     }
 
     document.getElementById('directions-btn').addEventListener('click', routeFromUserGps);
@@ -2084,6 +2409,53 @@
 
     // Initial render
     renderCurrentView();
+
+    // Hamburger menu toggle & Instructions overlay
+    (function() {
+      const menuToggleBtn = document.getElementById('menuToggleBtn');
+      const headerMenu = document.getElementById('headerMenu');
+
+      function closeMenu() {
+        headerMenu.classList.remove('open');
+        menuToggleBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      menuToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = headerMenu.classList.toggle('open');
+        menuToggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!headerMenu.contains(e.target) && e.target !== menuToggleBtn) {
+          closeMenu();
+        }
+      });
+
+      const openInstructionsBtn = document.getElementById('openInstructionsBtn');
+      const instructionsModal = document.getElementById('instructionsModal');
+      const closeInstructionsBtn = document.getElementById('closeInstructionsBtn');
+
+      openInstructionsBtn.addEventListener('click', () => {
+        closeMenu();
+        instructionsModal.style.display = 'flex';
+      });
+
+      closeInstructionsBtn.addEventListener('click', () => {
+        instructionsModal.style.display = 'none';
+      });
+
+      instructionsModal.addEventListener('click', (e) => {
+        if (e.target === instructionsModal) instructionsModal.style.display = 'none';
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeMenu();
+          instructionsModal.style.display = 'none';
+        }
+      });
+    })();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

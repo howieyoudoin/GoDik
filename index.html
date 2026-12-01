@@ -4,10 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="GoDik" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
   <meta name="referrer" content="no-referrer" />
+  <script>
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      document.documentElement.classList.add('light-mode');
+    }
+  </script>
   <!-- GoDik v1.7.1 -->
   <title>GoDik - Taxi Card</title>
   <link rel="manifest" href="manifest.json" />
@@ -74,6 +80,16 @@
       backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
       padding: calc(env(safe-area-inset-top, 0px) + 12px) 18px 10px;
+    }
+    body.light-mode .topbar::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: env(safe-area-inset-top, 0px);
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.12) 68%, rgba(0, 0, 0, 0) 100%);
+      pointer-events: none;
     }
 
     .brand-row {
@@ -1911,16 +1927,30 @@
       }
       const destZh = selectedPlace.driverZh || selectedPlace.nameZh || '';
       const distZh = (selectedPlace.districtZh || '').trim();
-      const includeDist = Boolean(distZh && !destZh.includes(distZh));
       try {
         const prefixJyutping = toJyutpingFn('唔該去');
-        const distJyutping = includeDist ? toJyutpingFn(distZh) : '';
-        const destJyutping = toJyutpingFn(destZh);
-        const distZhSpan = includeDist ? ` <span class="jyutping-dist">${escapeHtml(distZh)}</span>` : '';
-        const distJySpan = includeDist ? ` <span class="jyutping-dist">${escapeHtml(distJyutping)}</span>` : '';
+        let zhHtml = '';
+        let jyHtml = '';
+
+        if (distZh && destZh.startsWith(distZh) && destZh.length > distZh.length) {
+          const restZh = destZh.slice(distZh.length);
+          const distJy = toJyutpingFn(distZh);
+          const restJy = toJyutpingFn(restZh);
+          zhHtml = ` <span class="jyutping-dist">${escapeHtml(distZh)}</span><span class="jyutping-loc">${escapeHtml(restZh)}</span>`;
+          jyHtml = ` <span class="jyutping-dist">${escapeHtml(distJy)}</span> <span class="jyutping-loc">${escapeHtml(restJy)}</span>`;
+        } else {
+          const includeDist = Boolean(distZh && !destZh.includes(distZh));
+          const distJy = includeDist ? toJyutpingFn(distZh) : '';
+          const destJy = toJyutpingFn(destZh);
+          const distZhSpan = includeDist ? ` <span class="jyutping-dist">${escapeHtml(distZh)}</span>` : '';
+          const distJySpan = includeDist ? ` <span class="jyutping-dist">${escapeHtml(distJy)}</span>` : '';
+          zhHtml = `${distZhSpan} <span class="jyutping-loc">${escapeHtml(destZh)}</span>`;
+          jyHtml = `${distJySpan} <span class="jyutping-loc">${escapeHtml(destJy)}</span>`;
+        }
+
         el.innerHTML =
-          `🗣️ Cantonese: "唔該去${distZhSpan} <span class="jyutping-loc">${escapeHtml(destZh)}</span>" → ` +
-          `${escapeHtml(prefixJyutping)}${distJySpan} <span class="jyutping-loc">${escapeHtml(destJyutping)}</span>`;
+          `🗣️ Cantonese: "唔該去${zhHtml}" → ` +
+          `${escapeHtml(prefixJyutping)}${jyHtml}`;
       } catch (_) {
         el.textContent = '';
       }
@@ -2045,10 +2075,9 @@
       document.body.classList.toggle('light-mode', isLight);
       document.getElementById('driver-card').classList.toggle('high-contrast-dark', !isLight);
       fsModal.classList.toggle('light-card', isLight);
-      const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f5f5f7' : '#000000');
-      const metaStatus = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-      if (metaStatus) metaStatus.setAttribute('content', isLight ? 'default' : 'black');
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+        m.setAttribute('content', isLight ? '#f5f5f7' : '#000000');
+      });
     }
 
     // Follow system light/dark on open

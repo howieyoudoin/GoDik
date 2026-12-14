@@ -461,7 +461,7 @@ window.HK_OFFLINE_PLACES = [
   },
   {
     id: "ocean-park",
-    category: "Attraction",
+    category: "Popular",
     nameEn: "Ocean Park Hong Kong (Main Entrance)",
     nameZh: "香港海洋公園 (正門)",
     driverZh: "黃竹坑海洋公園正門",
@@ -476,7 +476,7 @@ window.HK_OFFLINE_PLACES = [
   },
   {
     id: "hk-disneyland",
-    category: "Attraction",
+    category: "Popular",
     nameEn: "Hong Kong Disneyland Resort",
     nameZh: "香港迪士尼樂園",
     driverZh: "大嶼山迪士尼樂園 (公眾上落客區)",

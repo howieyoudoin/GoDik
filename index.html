@@ -6,44 +6,60 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="GoDik" />
-  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#141415" media="(prefers-color-scheme: dark)" />
   <meta name="referrer" content="no-referrer" />
   <script>
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
       document.documentElement.classList.add('light-mode');
     }
   </script>
-  <!-- GoDik v1.7.1 -->
-  <title>GoDik - Taxi Card</title>
+  <!-- GoDik v1.8.0 -->
+  <title>GoDik — Hong Kong Taxi Card</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+HK:wght@400;500;700&display=swap" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     :root {
-      --bg: #000000;
-      --bg-card: #1c1c1e;
-      --bg-elevated: #2c2c2e;
-      --topbar-bg: rgba(0, 0, 0, 0.78);
-      --border: rgba(255, 255, 255, 0.1);
-      --text: #f5f5f7;
-      --muted: #86868b;
+      --bg: #141415;
+      --bg-card: #19191b;
+      --bg-elevated: #232325;
+      --topbar-bg: rgba(20, 20, 21, 0.86);
+      --border: rgba(237, 237, 237, 0.08);
+      --border-strong: rgba(237, 237, 237, 0.14);
+      --text: #ededed;
+      --text-secondary: #a1a1a6;
+      --muted: #85858b;
       --taxi-red: #a8102a;
-      --taxi-red-soft: rgba(168, 16, 42, 0.18);
-      --taxi-blue: #0071e3;
-      --amber: #facc15;
+      --taxi-red-text: #f26b7a;
+      --taxi-red-soft: rgba(168, 16, 42, 0.16);
+      --taxi-blue: #38bdf8;
+      --shadow-sm: none;
+      --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.36);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur-fast: 150ms;
+      --dur-menu: 200ms;
     }
 
     html.light-mode,
     body.light-mode {
-      --bg: #f5f5f7;
+      --bg: #fafafa;
       --bg-card: #ffffff;
-      --bg-elevated: #e8e8ed;
-      --topbar-bg: rgba(245, 245, 247, 0.8);
-      --border: rgba(0, 0, 0, 0.06);
-      --text: #1d1d1f;
-      --muted: #6e6e73;
-      --taxi-red-soft: rgba(168, 16, 42, 0.1);
+      --bg-elevated: #f4f4f5;
+      --topbar-bg: rgba(250, 250, 250, 0.86);
+      --border: rgba(23, 23, 23, 0.08);
+      --border-strong: rgba(23, 23, 23, 0.14);
+      --text: #171717;
+      --text-secondary: #525252;
+      --muted: #737373;
+      --taxi-red-text: #a8102a;
+      --taxi-red-soft: rgba(168, 16, 42, 0.09);
+      --taxi-blue: #0071e3;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.06);
     }
 
     * {
@@ -51,12 +67,19 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    :focus-visible {
+      outline: 2px solid var(--taxi-red);
+      outline-offset: 2px;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Noto Sans HK", "PingFang HK", sans-serif;
+      font-family: "Inter", "Noto Sans HK", -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       min-height: 100dvh;
       overscroll-behavior-y: none;
@@ -71,7 +94,7 @@
       padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 32px);
     }
 
-    /* Apple-style Translucent Sticky Header */
+    /* Sticky Header */
     .topbar {
       position: sticky;
       top: 0;
@@ -79,7 +102,7 @@
       background: var(--topbar-bg);
       backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
-      padding: calc(env(safe-area-inset-top, 0px) + 12px) 18px 10px;
+      padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 12px;
     }
 
     .brand-row {
@@ -97,29 +120,31 @@
     .taxi-roof-badge {
       background: transparent;
       color: var(--text);
-      font-weight: 800;
-      font-size: 19px;
-      padding: 2px 0;
-      letter-spacing: -0.03em;
+      font-weight: 600;
+      font-size: 18px;
+      line-height: 1;
+      padding: 4px 0;
+      letter-spacing: -0.01em;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       border: none;
       cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.15s ease;
+      transition: transform var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
     }
     .taxi-roof-badge .logo-tag {
       background: var(--taxi-red);
       color: #ffffff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1;
+      padding: 4px 8px;
       border-radius: 6px;
       letter-spacing: 0.01em;
     }
     .taxi-roof-badge:active {
-      transform: scale(0.96);
-      opacity: 0.9;
+      transform: scale(0.98);
+      opacity: 0.88;
     }
 
     .top-actions {
@@ -130,22 +155,25 @@
 
     .icon-btn {
       background: var(--bg-elevated);
-      border: none;
+      border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 999px;
-      padding: 0 13px;
-      font-size: 12.5px;
-      font-weight: 600;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 8px;
       height: 32px;
-      transition: opacity 0.15s ease, transform 0.15s ease;
+      transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+    }
+    .icon-btn:hover {
+      border-color: var(--border-strong);
     }
     .icon-btn:active {
-      transform: scale(0.96);
-      opacity: 0.8;
+      transform: scale(0.98);
     }
 
     /* Sun / Moon Pill Theme Toggle */
@@ -153,9 +181,9 @@
       display: inline-flex;
       align-items: center;
       background: var(--bg-elevated);
-      border: none;
+      border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 3px;
+      padding: 2px;
       gap: 2px;
       cursor: pointer;
       height: 32px;
@@ -168,11 +196,11 @@
       align-items: center;
       justify-content: center;
       color: var(--muted);
-      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
     }
     .theme-pill-opt.moon-opt {
-      background: #48484a;
-      color: #ffffff;
+      background: #36363a;
+      color: var(--text);
     }
     body.light-mode .theme-pill-opt.moon-opt {
       background: transparent;
@@ -180,27 +208,26 @@
     }
     body.light-mode .theme-pill-opt.sun-opt {
       background: #ffffff;
-      color: #1d1d1f;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
     }
 
-    /* Hamburger Menu & Instructions Overlay (Score Keeper style) */
+    /* Hamburger Menu & Instructions Overlay */
     .menu-icon-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       background: var(--bg-elevated);
       color: var(--text);
-      border: none;
-      border-radius: 999px;
-      width: 34px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 32px;
       height: 32px;
       cursor: pointer;
-      transition: opacity 0.15s ease, transform 0.12s ease;
+      transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
     }
     .menu-icon-btn:active {
-      transform: scale(0.95);
-      opacity: 0.8;
+      transform: scale(0.98);
     }
     .menu-wrap {
       position: relative;
@@ -210,17 +237,13 @@
       position: absolute;
       right: 0;
       top: calc(100% + 8px);
-      min-width: 220px;
+      min-width: 224px;
       background: var(--bg-card);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 14px;
-      padding: 6px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 4px;
+      box-shadow: var(--shadow-float);
       z-index: 60;
-    }
-    body.light-mode .menu-dropdown {
-      border-color: rgba(0, 0, 0, 0.12);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
     }
     .menu-dropdown.open {
       display: block;
@@ -229,15 +252,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
       color: var(--text);
       text-decoration: none;
-      font-size: 0.9rem;
+      font-size: 14px;
       font-weight: 500;
-      transition: background-color 0.15s ease;
+      transition: background-color var(--dur-fast) var(--ease);
     }
     button.menu-item {
       background: transparent;
@@ -252,24 +275,25 @@
     .unit-pill-opt {
       min-width: 28px;
       height: 26px;
-      padding: 0 7px;
+      padding: 0 8px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 11.5px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
       color: var(--muted);
-      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
     }
     .unit-pill-opt.active {
-      background: #48484a;
-      color: #ffffff;
+      background: #36363a;
+      color: var(--text);
     }
     body.light-mode .unit-pill-opt.active {
       background: #ffffff;
-      color: #1d1d1f;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
     }
 
     .modal-overlay {
@@ -286,8 +310,8 @@
     }
     .modal.instructions-modal {
       background-color: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
       max-width: 540px;
       width: 100%;
       max-height: 85dvh;
@@ -295,42 +319,42 @@
       flex-direction: column;
       padding: 0;
       overflow: hidden;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      box-shadow: var(--shadow-float);
     }
     .instructions-modal-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 13px 16px;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--border);
       background: var(--bg-card);
     }
     .instructions-modal-header h3 {
       margin: 0;
       color: var(--text);
-      font-size: 1.04rem;
-      font-weight: 700;
-      line-height: 1;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.25;
     }
     .instructions-modal-body {
-      padding: 14px 14px 16px;
+      padding: 16px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
     .instr-card {
       background: var(--bg-elevated);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
+      border-radius: 10px;
+      padding: 12px 16px;
     }
     .instr-step {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 5px;
+      margin-bottom: 8px;
     }
     .instr-badge {
       width: 20px;
@@ -338,8 +362,9 @@
       border-radius: 50%;
       background: var(--taxi-red);
       color: #ffffff;
-      font-size: 0.72rem;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -347,8 +372,8 @@
     }
     .instr-card h4 {
       margin: 0;
-      font-size: 0.9rem;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 600;
       color: var(--text);
     }
     .instr-card ul {
@@ -360,35 +385,36 @@
       gap: 4px;
     }
     .instr-card li {
-      font-size: 0.82rem;
-      color: var(--muted);
+      font-size: 13px;
+      color: var(--text-secondary);
       padding-left: 12px;
       position: relative;
-      line-height: 1.38;
+      line-height: 1.45;
     }
     .instr-card li strong {
       color: var(--text);
+      font-weight: 500;
     }
     .instr-card li::before {
       content: "•";
       position: absolute;
-      left: 2px;
-      color: var(--taxi-red);
-      font-weight: 700;
+      left: 0;
+      color: var(--taxi-red-text);
+      font-weight: 600;
     }
     .pill-inline {
       display: inline-block;
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text);
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 1px 6px;
-      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 6px;
+      border-radius: 6px;
       white-space: nowrap;
     }
 
-    /* Apple Pill Search Input */
+    /* Search Input */
     .search-box {
       position: relative;
       display: flex;
@@ -397,23 +423,27 @@
 
     .search-icon {
       position: absolute;
-      left: 15px;
+      left: 12px;
       color: var(--muted);
-      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       pointer-events: none;
     }
 
     #search-input {
       width: 100%;
+      height: 44px;
       background: var(--bg-elevated);
-      border: 1.5px solid transparent;
+      border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 999px;
-      padding: 11px 38px;
-      font-size: 16px;
+      border-radius: 10px;
+      padding: 12px 36px;
+      font-family: inherit;
+      font-size: 15px;
       font-weight: 400;
       outline: none;
-      transition: border-color 0.18s ease, background 0.18s ease;
+      transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
     }
     #search-input:focus {
       background: var(--bg-card);
@@ -425,14 +455,13 @@
 
     .clear-btn {
       position: absolute;
-      right: 11px;
-      background: rgba(134, 134, 139, 0.25);
-      border: none;
-      color: var(--text);
-      width: 22px;
-      height: 22px;
+      right: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      font-size: 11px;
       cursor: pointer;
       display: none;
       align-items: center;
@@ -442,12 +471,12 @@
       display: flex;
     }
 
-    /* Category Filter Underline Tabs (Option 6) */
+    /* Category Filter Underline Tabs */
     .filter-scroll {
       display: flex;
-      gap: 18px;
+      gap: 16px;
       overflow-x: auto;
-      padding: 12px 18px 0;
+      padding: 12px 16px 0;
       border-bottom: 1px solid var(--border);
       scrollbar-width: none;
     }
@@ -457,18 +486,25 @@
 
     .cat-pill {
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       background: transparent;
       border: none;
       border-bottom: 2px solid transparent;
       color: var(--muted);
-      padding: 4px 2px 9px;
+      padding: 4px 0 8px;
       border-radius: 0;
-      font-size: 13.5px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0;
       cursor: pointer;
       white-space: nowrap;
-      transition: color 0.16s ease, border-color 0.16s ease;
+      transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+    }
+    .cat-pill:hover {
+      color: var(--text-secondary);
     }
     .cat-pill.active {
       background: transparent;
@@ -478,7 +514,7 @@
 
     /* Main Content Container */
     .content {
-      padding: 12px 18px;
+      padding: 16px;
       flex: 1;
     }
 
@@ -486,10 +522,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 6px 0 10px;
+      margin: 8px 0 12px;
       font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
+      font-weight: 500;
+      letter-spacing: 0.01em;
       color: var(--muted);
     }
 
@@ -503,17 +539,18 @@
     .place-item {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px 16px;
+      border-radius: 16px;
+      padding: 12px 16px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      transition: transform 0.14s ease, background 0.14s ease;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
     }
-    body.light-mode .place-item {
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    .place-item:hover {
+      border-color: var(--border-strong);
     }
     .place-item:active {
       transform: scale(0.985);
@@ -528,64 +565,72 @@
     .place-top-meta {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       margin-bottom: 4px;
     }
 
     .district-badge {
-      font-size: 11px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 500;
       background: var(--bg-elevated);
-      color: var(--muted);
+      color: var(--text-secondary);
       padding: 2px 8px;
-      border-radius: 999px;
+      border-radius: 6px;
     }
 
     .place-en {
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
       color: var(--text);
-      line-height: 1.25;
-      margin-bottom: 2px;
+      line-height: 1.3;
+      margin-bottom: 4px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .place-zh {
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 500;
-      color: var(--text);
-      opacity: 0.78;
-      line-height: 1.3;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      line-break: strict;
     }
 
     .place-street {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 4px;
+      line-height: 1.4;
     }
 
     .fav-star-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      opacity: 0.45;
-      font-size: 20px;
-      padding: 6px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
+      transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+    }
+    .fav-star-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text);
     }
     .fav-star-btn.saved {
-      color: var(--taxi-red);
-      opacity: 1;
+      color: var(--taxi-red-text);
     }
 
     /* Selected Destination Sheet / View */
     #detail-view {
       display: none;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
     #detail-view.active {
       display: flex;
@@ -597,53 +642,57 @@
       justify-content: space-between;
     }
 
+    .icon-btn.saved {
+      color: var(--taxi-red-text);
+      border-color: var(--taxi-red);
+    }
+
     /* THE DRIVER FLASHCARD */
     .driver-card {
       background: #ffffff;
-      color: #1d1d1f;
-      border-radius: 22px;
-      padding: 20px 20px 30px;
-      border: 1px solid rgba(0, 0, 0, 0.06);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+      color: #171717;
+      border-radius: 16px;
+      padding: 20px 20px 28px;
+      border: 1px solid rgba(23, 23, 23, 0.08);
+      box-shadow: var(--shadow-sm);
       position: relative;
       cursor: pointer;
-      transition: transform 0.15s ease;
+      transition: transform var(--dur-fast) var(--ease);
     }
     .driver-card:active {
       transform: scale(0.99);
     }
     .driver-card.high-contrast-dark {
-      background: #1c1c1e;
-      color: #f5f5f7;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      box-shadow: none;
     }
 
     .card-fs-corner {
       position: absolute;
       bottom: 12px;
-      right: 14px;
+      right: 12px;
       color: var(--muted);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      opacity: 0.7;
     }
 
     .card-header-strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .driver-polite-tag {
       background: var(--taxi-red);
       color: #ffffff;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 4px 11px;
-      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
       letter-spacing: 0.01em;
     }
 
@@ -651,42 +700,46 @@
       font-size: 20px;
       font-weight: 700;
       color: var(--taxi-red);
-      letter-spacing: -0.01em;
+      letter-spacing: 0;
     }
     .driver-card.high-contrast-dark .card-district-zh {
-      color: #ff6961;
+      color: var(--taxi-red-text);
     }
 
     .card-dest-zh {
-      font-size: clamp(32px, 8.5vw, 46px);
-      font-weight: 800;
-      line-height: 1.12;
-      letter-spacing: -0.03em;
+      font-size: clamp(32px, 8.5vw, 44px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
       margin: 4px 0 8px;
       word-break: break-word;
+      line-break: strict;
+      text-wrap: balance;
     }
 
     .card-street-zh {
-      font-size: 19px;
-      font-weight: 600;
-      color: #6e6e73;
-      margin-bottom: 10px;
+      font-size: 18px;
+      font-weight: 500;
+      color: #525252;
+      margin-bottom: 12px;
+      line-height: 1.5;
+      line-break: strict;
     }
     .driver-card.high-contrast-dark .card-street-zh {
-      color: #a1a1a6;
+      color: var(--text-secondary);
     }
 
     /* Driver Instruction Chips rendered ON the flashcard */
     .active-driver-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
+      gap: 8px;
+      margin-top: 12px;
       padding-top: 12px;
-      border-top: 1px solid rgba(0, 0, 0, 0.06);
+      border-top: 1px solid rgba(23, 23, 23, 0.08);
     }
     .driver-card.high-contrast-dark .active-driver-chips {
-      border-top-color: rgba(255, 255, 255, 0.09);
+      border-top-color: var(--border);
     }
     .active-driver-chips:empty {
       display: none;
@@ -695,10 +748,10 @@
     .oncard-chip {
       background: var(--taxi-red-soft);
       color: var(--taxi-red);
-      font-size: 15.5px;
-      font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 6px;
     }
     .driver-card.high-contrast-dark .oncard-chip {
       background: var(--taxi-red);
@@ -707,43 +760,43 @@
 
     .card-en-sub {
       margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(0, 0, 0, 0.06);
+      padding-top: 12px;
+      border-top: 1px solid rgba(23, 23, 23, 0.08);
       font-size: 13px;
-      font-weight: 500;
-      color: #6e6e73;
+      font-weight: 400;
+      color: #525252;
     }
     .driver-card.high-contrast-dark .card-en-sub {
-      border-top-color: rgba(255, 255, 255, 0.09);
-      color: #a1a1a6;
+      border-top-color: var(--border);
+      color: var(--text-secondary);
     }
 
     .jyutping-line {
-      margin-top: 5px;
+      margin-top: 8px;
       font-size: 12px;
-      font-weight: 500;
-      color: #1d1d1f;
+      font-weight: 400;
+      color: #171717;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     .jyutping-dist {
-      color: #0d9488;
-      font-weight: 700;
+      color: #0f766e;
+      font-weight: 600;
     }
     .jyutping-loc {
-      color: #0071e3;
-      font-weight: 700;
+      color: #0369a1;
+      font-weight: 600;
     }
     .driver-card.high-contrast-dark .jyutping-line {
-      color: #e5e5ea;
+      color: var(--text);
     }
     .driver-card.high-contrast-dark .jyutping-dist {
-      color: #30d158;
+      color: #4cc38a;
     }
     .driver-card.high-contrast-dark .jyutping-loc {
-      color: #409cff;
+      color: #60a5fa;
     }
 
-    /* Primary Card Action Bar (Apple Pill CTAs) */
+    /* Primary Card Action Bar */
     .card-actions {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
@@ -753,53 +806,55 @@
     .primary-btn {
       background: var(--taxi-red);
       color: #ffffff;
-      border: none;
-      border-radius: 999px;
-      padding: 12px 14px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 12px 16px;
+      min-height: 44px;
+      font-family: inherit;
       font-size: 14px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
+      font-weight: 500;
+      letter-spacing: 0;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
       white-space: nowrap;
-      transition: transform 0.14s ease, opacity 0.14s ease;
+      transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
     }
     .primary-btn.secondary {
       background: var(--bg-card);
-      border: 1px solid var(--border);
+      border-color: var(--border-strong);
       color: var(--text);
+    }
+    .primary-btn.secondary:hover {
+      background: var(--bg-elevated);
     }
     .primary-btn.secondary.tray-active {
       border-color: var(--taxi-red);
-      color: var(--taxi-red);
+      color: var(--taxi-red-text);
     }
     .primary-btn.circle-icon-btn {
       width: 44px;
       height: 44px;
       min-width: 44px;
       padding: 0;
-      border-radius: 50%;
+      border-radius: 8px;
       flex-shrink: 0;
-      font-size: 16px;
       line-height: 1;
     }
     .primary-btn:active {
-      transform: scale(0.97);
-      opacity: 0.85;
+      transform: scale(0.98);
+      opacity: 0.9;
     }
 
     /* Panels */
     .panel {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: 16px;
       padding: 16px;
-    }
-    body.light-mode .panel {
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+      box-shadow: var(--shadow-sm);
     }
     .tray-panel {
       display: none;
@@ -810,10 +865,10 @@
 
     .panel-title {
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--muted);
       letter-spacing: 0.01em;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -822,8 +877,8 @@
     .chip-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 8px;
     }
     .chip-group:last-child {
       margin-bottom: 0;
@@ -831,20 +886,22 @@
 
     .mod-chip {
       background: var(--bg-elevated);
-      border: 1px solid transparent;
+      border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      transition: background 0.15s ease, color 0.15s ease;
+      gap: 6px;
+      transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
     }
     .mod-chip.selected {
       background: var(--taxi-red);
+      border-color: var(--taxi-red);
       color: #ffffff;
     }
 
@@ -863,8 +920,9 @@
     }
     .map-metrics {
       font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
       text-align: center;
     }
     .map-metrics:empty {
@@ -873,7 +931,7 @@
     #mini-map {
       width: 100%;
       height: 240px;
-      border-radius: 14px;
+      border-radius: 10px;
       overflow: hidden;
       border: 1px solid var(--border);
       background: var(--bg-elevated);
@@ -901,19 +959,19 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: #000000;
-      color: #f5f5f7;
+      background: var(--bg);
+      color: var(--text);
       display: none;
       flex-direction: column;
       justify-content: space-between;
-      padding: calc(env(safe-area-inset-top, 12px) + 14px) 22px calc(env(safe-area-inset-bottom, 16px) + 18px);
+      padding: calc(env(safe-area-inset-top, 12px) + 16px) 24px calc(env(safe-area-inset-bottom, 16px) + 20px);
     }
     #fullscreen-modal.open {
       display: flex;
     }
     #fullscreen-modal.light-card {
       background: #ffffff;
-      color: #1d1d1f;
+      color: #171717;
     }
 
     .fs-top {
@@ -927,53 +985,60 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 10px;
+      gap: 12px;
       padding: 12px 0;
     }
 
     .fs-district {
-      font-size: clamp(24px, 6vw, 34px);
+      font-size: clamp(24px, 6vw, 32px);
       font-weight: 700;
-      color: #ff6961;
-      letter-spacing: -0.02em;
+      color: var(--taxi-red-text);
+      letter-spacing: 0;
     }
     #fullscreen-modal.light-card .fs-district {
       color: var(--taxi-red);
     }
 
     .fs-dest {
-      font-size: clamp(44px, 11.5vw, 78px);
-      font-weight: 800;
-      line-height: 1.08;
-      letter-spacing: -0.03em;
+      font-size: clamp(44px, 11.5vw, 72px);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
       word-break: break-word;
+      line-break: strict;
+      text-wrap: balance;
     }
 
     .fs-street {
-      font-size: clamp(22px, 5vw, 32px);
-      font-weight: 600;
-      opacity: 0.72;
+      font-size: clamp(20px, 5vw, 30px);
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      line-break: strict;
+    }
+    #fullscreen-modal.light-card .fs-street {
+      color: #525252;
     }
 
     .fs-chips {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 12px;
     }
 
     .fs-chip {
       background: var(--taxi-red);
       color: #ffffff;
-      font-size: clamp(19px, 4.5vw, 28px);
-      font-weight: 700;
-      padding: 7px 16px;
-      border-radius: 999px;
+      font-size: clamp(18px, 4.5vw, 26px);
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 8px;
     }
 
     .fs-bottom {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       justify-content: space-between;
     }
 
@@ -986,32 +1051,49 @@
     }
     .phrase-card {
       background: var(--bg-elevated);
-      border: 1px solid transparent;
-      border-radius: 14px;
-      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
       cursor: pointer;
-      transition: transform 0.12s ease;
+      transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+    }
+    .phrase-card:hover {
+      border-color: var(--border-strong);
     }
     .phrase-card:active {
-      transform: scale(0.97);
+      transform: scale(0.98);
+    }
+    .phrase-zh-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
     .phrase-zh {
-      font-size: 15.5px;
-      font-weight: 700;
+      font-size: 15px;
+      font-weight: 500;
       color: var(--text);
-      letter-spacing: -0.01em;
+      letter-spacing: 0;
+      line-height: 1.5;
+      line-break: strict;
+    }
+    .phrase-speak-icon {
+      color: var(--muted);
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
     }
     .phrase-en {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 2px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      line-height: 1.4;
     }
     .phrase-jyutping {
-      font-size: 10.5px;
+      font-size: 12px;
       color: var(--muted);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      margin-top: 3px;
-      opacity: 0.85;
+      margin-top: 4px;
     }
 
     .loader-inline {
@@ -1039,15 +1121,15 @@
     <header class="topbar">
       <div class="brand-row">
         <div class="brand">
-          <button type="button" class="taxi-roof-badge" id="brand-home-btn" title="Back to Homepage"><span>GoDik</span><span class="logo-tag">的士</span></button>
+          <button type="button" class="taxi-roof-badge" id="brand-home-btn" title="Back to Home"><span>GoDik</span><span class="logo-tag" lang="zh-HK">的士</span></button>
         </div>
-        <div class="top-actions" style="align-items: center;">
-          <button class="icon-btn" id="phrases-jump-btn" title="Jump to Instant Cantonese Taxi Phrases">
+        <div class="top-actions">
+          <button class="icon-btn" id="phrases-jump-btn" title="Jump to Cantonese Taxi Phrases">
             Phrases
           </button>
           <div class="menu-wrap">
             <button type="button" class="menu-icon-btn" id="menuToggleBtn" aria-label="Open Menu" aria-expanded="false" title="Menu">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
                 <line x1="4" y1="7" x2="20" y2="7"/>
                 <line x1="4" y1="12" x2="20" y2="12"/>
                 <line x1="4" y1="17" x2="20" y2="17"/>
@@ -1058,13 +1140,13 @@
                 <span>Theme</span>
                 <button type="button" class="theme-pill js-theme-toggle" id="theme-toggle-btn" aria-label="Toggle Light / Dark Mode" title="Toggle Light / Dark Mode">
                   <span class="theme-pill-opt sun-opt" aria-hidden="true">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
                       <circle cx="12" cy="12" r="4"/>
                       <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
                     </svg>
                   </span>
                   <span class="theme-pill-opt moon-opt" aria-hidden="true">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
                     </svg>
                   </span>
@@ -1079,7 +1161,9 @@
               </div>
               <button type="button" class="menu-item" id="openInstructionsBtn" role="menuitem">
                 <span>Instructions</span>
-                <span style="color: var(--muted); font-size: 0.85rem;">→</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--muted);" aria-hidden="true">
+                  <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                </svg>
               </button>
             </div>
           </div>
@@ -1087,30 +1171,59 @@
       </div>
 
       <div class="search-box">
-        <span class="search-icon">🔍</span>
+        <span class="search-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+        </span>
         <input
           type="search"
           id="search-input"
-          placeholder="Search building, street, hotel, estate in EN / 中文..."
+          placeholder="Search places in EN or 中文"
           autocomplete="off"
           autocorrect="off"
           spellcheck="false"
         />
-        <button class="clear-btn" id="clear-search-btn" aria-label="Clear search">✕</button>
+        <button class="clear-btn" id="clear-search-btn" aria-label="Clear search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
       </div>
     </header>
 
     <!-- Category Pills (Shown on Home / Search View) -->
     <div class="filter-scroll" id="category-bar">
       <button class="cat-pill active" data-cat="RECENT">Recent</button>
-      <button class="cat-pill" data-cat="SAVED">★ Saved</button>
+      <button class="cat-pill" data-cat="SAVED">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Saved</span>
+      </button>
       <button class="cat-pill" data-cat="ALL">Popular</button>
-      <button class="cat-pill" data-cat="Transport">✈️ Transport & Borders</button>
-      <button class="cat-pill" data-cat="Office / Mall">🏢 Offices & Malls</button>
-      <button class="cat-pill" data-cat="Nightlife & Culture">🍸 Nightlife & Arts</button>
-      <button class="cat-pill" data-cat="Hotel">🏨 Hotels</button>
-      <button class="cat-pill" data-cat="Attraction">🏖️ Beaches & Peaks</button>
-      <button class="cat-pill" data-cat="Hospital">🏥 Hospitals</button>
+      <button class="cat-pill" data-cat="Transport">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+        <span>Transport &amp; Borders</span>
+      </button>
+      <button class="cat-pill" data-cat="Office / Mall">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>
+        <span>Offices &amp; Malls</span>
+      </button>
+      <button class="cat-pill" data-cat="Nightlife & Culture">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 22h8"/><path d="M12 11v11"/><path d="m19 3-7 8-7-8Z"/></svg>
+        <span>Nightlife &amp; Arts</span>
+      </button>
+      <button class="cat-pill" data-cat="Hotel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>
+        <span>Hotels</span>
+      </button>
+      <button class="cat-pill" data-cat="Attraction">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+        <span>Beaches &amp; Peaks</span>
+      </button>
+      <button class="cat-pill" data-cat="Hospital">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>
+        <span>Hospitals</span>
+      </button>
     </div>
 
     <main class="content">
@@ -1123,16 +1236,16 @@
         <div class="place-list" id="place-list"></div>
 
         <div id="popular-under-recent">
-          <div class="section-header" style="margin-top: 18px;">
-            <span>Popular Hong Kong Destinations</span>
+          <div class="section-header" style="margin-top: 24px;">
+            <span>Popular Hong Kong destinations</span>
           </div>
           <div class="place-list" id="popular-place-list"></div>
         </div>
 
         <!-- Quick Driver Phrases at Bottom of Home -->
-        <div class="panel" id="phrases-panel" style="margin-top: 18px;">
+        <div class="panel" id="phrases-panel" style="margin-top: 24px;">
           <div class="panel-title">
-            <span>🗣️ Instant Cantonese Taxi Phrases (Tap to Speak)</span>
+            <span>Cantonese taxi phrases — tap to speak</span>
           </div>
           <div class="phrase-grid" id="quick-phrases"></div>
         </div>
@@ -1141,25 +1254,31 @@
       <!-- SELECTED DESTINATION FLASHCARD & FARE VIEW -->
       <section id="detail-view">
         <div class="back-row">
-          <button class="icon-btn" id="back-btn">← Back to Search</button>
-          <div style="display:flex; gap:6px;">
-            <button class="icon-btn" id="detail-fav-btn">☆ Save</button>
+          <button class="icon-btn" id="back-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            <span>Back to search</span>
+          </button>
+          <div style="display:flex; gap:8px;">
+            <button class="icon-btn" id="detail-fav-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span>Save</span>
+            </button>
           </div>
         </div>
 
         <!-- Show-to-Driver Flashcard -->
         <div class="driver-card" id="driver-card" title="Tap anywhere on card for fullscreen">
           <div class="card-header-strip">
-            <span class="driver-polite-tag">司機唔該去</span>
-            <span class="card-district-zh" id="card-district-zh">中環</span>
+            <span class="driver-polite-tag" lang="zh-HK">司機唔該去</span>
+            <span class="card-district-zh" id="card-district-zh" lang="zh-HK">中環</span>
           </div>
-          <div class="card-dest-zh" id="card-dest-zh">國際金融中心二期</div>
-          <div class="card-street-zh" id="card-street-zh">金融街8號</div>
-          <div class="active-driver-chips" id="card-driver-chips"></div>
+          <div class="card-dest-zh" id="card-dest-zh" lang="zh-HK">國際金融中心二期</div>
+          <div class="card-street-zh" id="card-street-zh" lang="zh-HK">金融街8號</div>
+          <div class="active-driver-chips" id="card-driver-chips" lang="zh-HK"></div>
           <div class="card-en-sub" id="card-en-sub">Two International Finance Centre • 8 Finance Street, Central</div>
           <div class="jyutping-line" id="card-jyutping"></div>
           <span class="card-fs-corner" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
             </svg>
           </span>
@@ -1168,13 +1287,14 @@
         <!-- Big Action Buttons -->
         <div class="card-actions">
           <button class="primary-btn" id="speak-btn">
-            🔊 Speak Cantonese
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <span>Speak Cantonese</span>
           </button>
           <button class="primary-btn secondary" id="notes-tray-btn" title="Add Tunnel / Payment Note">
             Add ons
           </button>
           <a class="primary-btn secondary circle-icon-btn" id="gmaps-btn" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration: none;" title="Open in Google Maps (繁體中文)">
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#1a73e8" d="M12 2C8.13 2 5 5.13 5 9c0 1.74.5 3.37 1.41 4.84.95 1.54 2.2 2.86 3.16 4.4.47.75.81 1.45 1.17 2.26.26.55.47 1.5 1.26 1.5s1-.95 1.26-1.5c.37-.81.7-1.51 1.17-2.26.96-1.53 2.21-2.85 3.16-4.4C18.5 12.37 19 10.74 19 9c0-3.87-3.13-7-7-7z"/>
               <path fill="#ea4335" d="M12 2C9.42 2 7.17 3.4 5.96 5.48L10.3 9.1l4.94-5.9C14.28 2.44 13.19 2 12 2z"/>
               <path fill="#fbbc04" d="M5.96 5.48A6.96 6.96 0 0 0 5 9c0 1.74.5 3.37 1.41 4.84l3.89-4.74-4.34-3.62z"/>
@@ -1187,8 +1307,7 @@
         <!-- One-Tap Driver Route & Payment Instructions (Collapsible Tray) -->
         <div class="panel tray-panel" id="notes-tray-panel">
           <div class="panel-title">
-            <span>🛣️ Add Tunnel / Payment Note to Card</span>
-            <span style="font-size:11px; font-weight:600; color:#64748b;">Tap to toggle</span>
+            <span>Route &amp; payment notes</span>
           </div>
           <div class="chip-group" id="tunnel-chips">
             <button class="mod-chip" data-group="tunnel" data-zh="行西隧" data-tunnel="WHC">行西隧 Western Tunnel</button>
@@ -1207,11 +1326,13 @@
         <div class="panel" id="map-panel">
           <div class="map-actions-row">
             <div class="map-btn-row">
-              <button class="primary-btn" id="directions-btn" style="width: 100%; background: var(--bg-elevated); color: var(--text);">
+              <button class="primary-btn secondary" id="directions-btn" style="width: 100%;">
                 Directions from my location
               </button>
-              <button class="primary-btn secondary circle-icon-btn" id="map-fs-btn" title="Fullscreen Map">
-                ⛶
+              <button class="primary-btn secondary circle-icon-btn" id="map-fs-btn" title="Fullscreen Map" aria-label="Fullscreen Map">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                </svg>
               </button>
             </div>
             <span class="map-metrics" id="route-metrics"></span>
@@ -1227,46 +1348,48 @@
     <div class="modal instructions-modal">
       <div class="instructions-modal-header">
         <h3>Instructions</h3>
-        <button type="button" class="menu-icon-btn" id="closeInstructionsBtn" aria-label="Close Instructions" title="Close" style="width: 32px; height: 32px; font-size: 0.95rem; font-weight: 700;">✕</button>
+        <button type="button" class="menu-icon-btn" id="closeInstructionsBtn" aria-label="Close Instructions" title="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
       <div class="instructions-modal-body">
         <div class="instr-card">
           <div class="instr-step">
             <span class="instr-badge">1</span>
-            <h4>Search or Pick a Destination</h4>
+            <h4>Search or pick a destination</h4>
           </div>
           <ul>
-            <li>Type any building, street, hotel, or estate in <strong>English or 中文</strong>.</li>
-            <li>Or pick from <span class="pill-inline">Recent</span>, <span class="pill-inline">★ Saved</span>, <span class="pill-inline">Popular</span>, and region tabs.</li>
+            <li>Type any building, street, hotel, or estate in <strong>English or 中文</strong></li>
+            <li>Or pick from <span class="pill-inline">Recent</span>, <span class="pill-inline">Saved</span>, <span class="pill-inline">Popular</span>, and category tabs</li>
           </ul>
         </div>
         <div class="instr-card">
           <div class="instr-step">
             <span class="instr-badge">2</span>
-            <h4>Show the Card or Speak Cantonese</h4>
+            <h4>Show the card or speak Cantonese</h4>
           </div>
           <ul>
-            <li>Tap <strong>anywhere on the driver card</strong> to expand it fullscreen.</li>
-            <li>Tap <span class="pill-inline">🔊 Speak Cantonese</span> to play natural Cantonese audio.</li>
+            <li>Tap <strong>anywhere on the driver card</strong> to expand it fullscreen</li>
+            <li>Tap <span class="pill-inline">Speak Cantonese</span> to play Cantonese audio</li>
           </ul>
         </div>
         <div class="instr-card">
           <div class="instr-step">
             <span class="instr-badge">3</span>
-            <h4>Add ons &amp; Directions</h4>
+            <h4>Add ons &amp; directions</h4>
           </div>
           <ul>
-            <li>Tap <span class="pill-inline">Add ons</span> to add tunnel or payment options (<span class="pill-inline">八達通 Octopus?</span>, <span class="pill-inline">PayMe / Alipay?</span>, <span class="pill-inline">要單 Receipt</span>).</li>
-            <li>Open the <strong>Google Maps</strong> pin or tap <span class="pill-inline">Directions from my location</span> for live GPS routing.</li>
+            <li>Tap <span class="pill-inline">Add ons</span> to add tunnel or payment notes (<span class="pill-inline">八達通 Octopus?</span>, <span class="pill-inline">PayMe / Alipay?</span>, <span class="pill-inline">要單 Receipt</span>)</li>
+            <li>Open the <strong>Google Maps</strong> pin or tap <span class="pill-inline">Directions from my location</span> for live GPS routing</li>
           </ul>
         </div>
         <div class="instr-card">
           <div class="instr-step">
             <span class="instr-badge">4</span>
-            <h4>Quick Cantonese Phrases</h4>
+            <h4>Quick Cantonese phrases</h4>
           </div>
           <ul>
-            <li>Tap <span class="pill-inline">Phrases</span> in the top bar for instant turn, drop-off, and receipt phrases with Cantonese and audio.</li>
+            <li>Tap <span class="pill-inline">Phrases</span> in the top bar for turn, drop-off, and receipt phrases with audio</li>
           </ul>
         </div>
         <div class="instr-card">
@@ -1275,8 +1398,8 @@
             <h4>Install on iPhone (Home Screen)</h4>
           </div>
           <ul>
-            <li>Open GoDik in <strong>Safari</strong> on your iPhone.</li>
-            <li>Tap the <strong>Share</strong> button and choose <strong>Add to Home Screen</strong> for offline access to saved and popular places.</li>
+            <li>Open GoDik in <strong>Safari</strong> on your iPhone</li>
+            <li>Tap <strong>Share</strong> and choose <strong>Add to Home Screen</strong> for offline access to saved and popular places</li>
           </ul>
         </div>
       </div>
@@ -1286,33 +1409,37 @@
   <!-- FULLSCREEN DRIVER DISPLAY MODAL -->
   <div id="fullscreen-modal">
     <div class="fs-top">
-      <span class="driver-polite-tag" style="font-size:16px; padding:6px 12px;">司機唔該去</span>
+      <span class="driver-polite-tag" lang="zh-HK" style="font-size:16px; padding:6px 12px;">司機唔該去</span>
       <div style="display:flex; gap:8px; align-items: center;">
         <button type="button" class="theme-pill js-theme-toggle" id="fs-theme-btn" aria-label="Toggle Light / Dark Mode" title="Toggle Light / Dark Mode">
           <span class="theme-pill-opt sun-opt" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
               <circle cx="12" cy="12" r="4"/>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
             </svg>
           </span>
           <span class="theme-pill-opt moon-opt" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
             </svg>
           </span>
         </button>
-        <button class="icon-btn" id="fs-close-btn">✕ Close</button>
+        <button class="icon-btn" id="fs-close-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <span>Close</span>
+        </button>
       </div>
     </div>
     <div class="fs-body">
-      <div class="fs-district" id="fs-district">中環</div>
-      <div class="fs-dest" id="fs-dest">國際金融中心二期</div>
-      <div class="fs-street" id="fs-street">金融街8號</div>
-      <div class="fs-chips" id="fs-chips"></div>
+      <div class="fs-district" id="fs-district" lang="zh-HK">中環</div>
+      <div class="fs-dest" id="fs-dest" lang="zh-HK">國際金融中心二期</div>
+      <div class="fs-street" id="fs-street" lang="zh-HK">金融街8號</div>
+      <div class="fs-chips" id="fs-chips" lang="zh-HK"></div>
     </div>
     <div class="fs-bottom">
-      <button class="primary-btn" id="fs-speak-btn" style="flex:1; font-size:16px; padding:15px;">
-        🔊 Speak Cantonese
+      <button class="primary-btn" id="fs-speak-btn" style="flex:1; font-size:15px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <span>Speak Cantonese</span>
       </button>
     </div>
   </div>
@@ -1536,7 +1663,7 @@
       { zh: '收唔收八達通？', jyutping: 'sau1 m4 sau1 baat3 daat6 tung1?', en: 'Do you take Octopus?' },
       { zh: '唔該前面直去', jyutping: 'm4 goi1 cin4 min6 zik6 heoi3', en: 'Go straight ahead, please' },
       { zh: '唔該開尾箱擺行李', jyutping: 'm4 goi1 hoi1 mei5 soeng1 baai2 hang4 lei5', en: 'Open the boot for luggage, please' },
-      { zh: '唔使找，唔該晒！', jyutping: 'm4 sai2 zaau2, m4 goi1 saai3!', en: 'Keep the change, thank you!' }
+      { zh: '唔使找，唔該晒', jyutping: 'm4 sai2 zaau2, m4 goi1 saai3', en: 'Keep the change, thank you' }
     ];
 
     // =========================================================================
@@ -1672,7 +1799,11 @@
     const resultsHeading = document.getElementById('results-heading');
     const csdiLoader = document.getElementById('csdi-loader');
 
-    function renderPlaceList(places, emptyText = 'No matching Hong Kong locations found.', targetEl = placeListEl) {
+    function starSvg(filled) {
+      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+    }
+
+    function renderPlaceList(places, emptyText = 'No matching Hong Kong locations found', targetEl = placeListEl) {
       if (!places || places.length === 0) {
         targetEl.innerHTML = `<div class="empty-msg">${emptyText}</div>`;
         return;
@@ -1688,11 +1819,11 @@
                   <span class="district-badge">${[p.districtEn, p.districtZh].filter(Boolean).map(escapeHtml).join(' • ')}</span>
                 </div>
                 ${p.nameEn ? `<div class="place-en">${escapeHtml(p.nameEn)}</div>` : ''}
-                <div class="place-zh">${escapeHtml(p.driverZh || p.nameZh)}</div>
+                <div class="place-zh" lang="zh-HK">${escapeHtml(p.driverZh || p.nameZh)}</div>
                 ${p.streetEn || p.streetZh ? `<div class="place-street">${[p.streetEn, p.streetZh].filter(Boolean).map(escapeHtml).join(' • ')}</div>` : ''}
               </div>
-              <button class="fav-star-btn ${isSaved ? 'saved' : ''}" data-fav-id="${escapeAttr(p.id)}" title="Save favorite">
-                ${isSaved ? '★' : '☆'}
+              <button class="fav-star-btn ${isSaved ? 'saved' : ''}" data-fav-id="${escapeAttr(p.id)}" title="Save favorite" aria-label="Save favorite">
+                ${starSvg(isSaved)}
               </button>
             </div>
           `;
@@ -1799,10 +1930,10 @@
 
       if (activeCategory === 'SAVED') {
         const list = savedIds.map((id) => savedPlacesMap[id] || offlineList.find((p) => p.id === id)).filter(Boolean);
-        renderPlaceList(list, 'Tap ☆ on any building or address to save it offline here.');
+        renderPlaceList(list, 'Tap the star on any building or address to save it offline');
       } else if (activeCategory === 'RECENT') {
-        renderPlaceList(recentPlaces, 'Your recently opened taxi flashcards will appear here.');
-        if (popularListEl) renderPlaceList(offlineList, 'No popular locations loaded.', popularListEl);
+        renderPlaceList(recentPlaces, 'Your recently opened taxi flashcards will appear here');
+        if (popularListEl) renderPlaceList(offlineList, 'No popular locations loaded', popularListEl);
       } else if (activeCategory === 'ALL') {
         renderPlaceList(offlineList);
       } else {
@@ -1939,7 +2070,7 @@
         }
 
         el.innerHTML =
-          `🗣️ Cantonese: "唔該去${zhHtml}" → ` +
+          `Cantonese: "唔該去${zhHtml}" → ` +
           `${escapeHtml(prefixJyutping)}${jyHtml}`;
       } catch (_) {
         el.textContent = '';
@@ -2066,7 +2197,7 @@
       document.getElementById('driver-card').classList.toggle('high-contrast-dark', !isLight);
       fsModal.classList.toggle('light-card', isLight);
       document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
-        m.setAttribute('content', isLight ? '#f5f5f7' : '#000000');
+        m.setAttribute('content', isLight ? '#fafafa' : '#141415');
       });
     }
 
@@ -2149,8 +2280,8 @@
       if (!selectedPlace) return;
       const isSaved = savedIds.includes(selectedPlace.id);
       const btn = document.getElementById('detail-fav-btn');
-      btn.textContent = isSaved ? '★ Saved' : '☆ Save';
-      btn.style.color = isSaved ? '#facc15' : '';
+      btn.innerHTML = `${starSvg(isSaved)}<span>${isSaved ? 'Saved' : 'Save'}</span>`;
+      btn.classList.toggle('saved', isSaved);
     }
 
     document.getElementById('detail-fav-btn').addEventListener('click', () => {
@@ -2161,7 +2292,12 @@
     document.getElementById('quick-phrases').innerHTML = QUICK_PHRASES.map(
       (p, i) => `
       <div class="phrase-card" data-phrase-idx="${i}">
-        <div class="phrase-zh">🔊 ${escapeHtml(p.zh)}</div>
+        <div class="phrase-zh-row">
+          <div class="phrase-zh" lang="zh-HK">${escapeHtml(p.zh)}</div>
+          <span class="phrase-speak-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </span>
+        </div>
         <div class="phrase-en">${escapeHtml(p.en)}</div>
         <div class="phrase-jyutping">${escapeHtml(p.jyutping)}</div>
       </div>
@@ -2299,8 +2435,11 @@
       const panel = document.getElementById('map-panel');
       const fsBtn = document.getElementById('map-fs-btn');
       panel.classList.toggle('map-fullscreen', open);
-      fsBtn.textContent = open ? '✕' : '⛶';
+      fsBtn.innerHTML = open
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
       fsBtn.title = open ? 'Exit Fullscreen Map' : 'Fullscreen Map';
+      fsBtn.setAttribute('aria-label', open ? 'Exit Fullscreen Map' : 'Fullscreen Map');
       if (leafletMap) {
         setTimeout(() => leafletMap.invalidateSize(), 60);
       }

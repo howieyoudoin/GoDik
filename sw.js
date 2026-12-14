@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'godik-static-v11';
+const STATIC_CACHE = 'godik-static-v12';
 const API_CACHE = 'godik-api-v2';
 
 const APP_SHELL = [

@@ -14,7 +14,7 @@
       document.documentElement.classList.add('light-mode');
     }
   </script>
-  <!-- GoDik v1.8.0 -->
+  <!-- GoDik v1.8.1 -->
   <title>GoDik — Hong Kong Taxi Card</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
@@ -2457,11 +2457,11 @@
       if (!leafletMap) {
         leafletMap = L.map('mini-map', { zoomControl: false, attributionControl: true }).setView([22.285, 114.158], 14);
         // Official HKSAR Lands Department / CSDI Topographic Basemap + Traditional Chinese Labels (Zero API Key)
-        L.tileLayer('https://mapapi.hkmapservice.gov.hk/gs/api/v1.0.0/xyz/basemap/wgs84/{z}/{x}/{y}.png', {
+        L.tileLayer('https://mapapi.hkmapservice.gov.hk/gs/api/v1.0.0/xyz/basemap/WGS84/{z}/{x}/{y}.png', {
           maxZoom: 19,
           attribution: '© HKSAR LandsD / CSDI'
         }).addTo(leafletMap);
-        L.tileLayer('https://mapapi.hkmapservice.gov.hk/gs/api/v1.0.0/xyz/label/hk/tc/wgs84/{z}/{x}/{y}.png', {
+        L.tileLayer('https://mapapi.hkmapservice.gov.hk/gs/api/v1.0.0/xyz/label/hk/tc/WGS84/{z}/{x}/{y}.png', {
           maxZoom: 19
         }).addTo(leafletMap);
 
@@ -2621,7 +2621,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
       });
     }
   </script>
